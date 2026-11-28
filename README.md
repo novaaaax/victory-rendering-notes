@@ -61,3 +61,10 @@ We then ran the game with that 32-thread gather off and on, using a local switch
 At the cap, frame delivery was the same in both modes. GPU busy moved in both directions, and one run per mode cannot separate these differences from run-to-run variation. Because the game was capped, these runs do not show its throughput above 30 FPS.
 
 With the gather off and on, the white panel between the outboard motors shows a stepped, blocky patch in the straight-on view. After the camera orbits and returns, the patch looks different, but lighting, waves and character pose also changed, so camera angle is not isolated. The cause has not been identified.
+
+
+## Wave64 programs on 32-lane hosts
+
+We tested shader commit `da9e412` from [PR #1504](https://github.com/trustno1-coder/VIctory-NVIDIA/pull/1504) on the ten programs in [issue #1435](https://github.com/trustno1-coder/VIctory-NVIDIA/issues/1435). On a 32-lane host setting, 9 of 10 passed the Windows SDK DXIL validator with folding enabled. One passed with folding disabled. `CS_CollectTriangles_Meshlets` requested 32,772 bytes of shared memory, four bytes over the limit.
+
+For `CS_VarianceFilterAlpha`, the folded shader and the 64-lane reference translation matched on all 524 RGBA output texels across five synthetic dispatches in a CPU interpreter. All 3,200 shared-memory comparisons matched. Flipping one metadata bit changed 64 of 128 interior outputs. These tests establish translation and arithmetic on the supplied inputs. Visual fidelity and native frame timing require separate gameplay measurements. [Upstream results and reproduction settings](https://github.com/trustno1-coder/VIctory-NVIDIA/pull/1504#issuecomment-7245979493)
