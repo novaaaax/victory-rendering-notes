@@ -29,4 +29,20 @@ Values are the fraction of pixels with all three RGB codes at least 250/255, mea
 
 ## Ambient lighting gather benchmark
 
-A prototype assigned 32 GPU threads to each lighting probe and combined their partial results in shared memory. On the RTX 5090, median GPU time per gather fell from **0.4470 ms to 0.0807 ms** across 15 interleaved repetitions using the same FXC compiler. All 172,800 tested output channels passed the comparison. The largest absolute difference from baseline was 0.0000151. Whole-game frame-time impact remains unmeasured.
+A prototype assigned 32 GPU threads to each lighting probe and combined their partial results in shared memory. On the RTX 5090, median GPU time per gather fell from **0.4470 ms to 0.0807 ms** across 15 interleaved repetitions using the same FXC compiler. All 172,800 tested output channels passed the comparison. The largest absolute difference from baseline was 0.0000151. The first in-game timing comparison follows.
+
+### In-game check at the boat stern
+
+We then ran the game with that 32-thread gather off and on, using a local switch in our build. The switch changes only how the ambient stand-in's gather step is computed. It is separate from `VICTORY_AMBIENT_SPECULAR`, which was the same in both runs. Both runs used the same binary, settings, save snapshot and a copy of the same shader-cache seed. The scene was the stationary stern-to-bridge start of the boat scene, with the Series X profile, 4K output, DLSS and frame generation off, and a 30 FPS cap. Each mode had one 60-second PresentMon capture with the game in the foreground throughout.
+
+| 60 s, one run per mode | Gather off | Gather on |
+| --- | ---: | ---: |
+| Frames presented | 1,801 | 1,801 |
+| Presented FPS | 30.017 | 30.017 |
+| Frame time p50 / p95 / p99 | 33.273 / 39.886 / 47.868 ms | 33.283 / 39.334 / 47.440 ms |
+| GPU busy p50 / p95 / p99 | 32.183 / 42.229 / 57.374 ms | 32.158 / 42.702 / 58.561 ms |
+| Frames over 50 ms | 15 | 13 |
+
+At the cap, frame delivery was the same in both modes. GPU busy moved in both directions, and one run per mode cannot separate these differences from run-to-run variation. Because the game was capped, these runs do not show its throughput above 30 FPS.
+
+With the gather off and on, the white panel between the outboard motors shows a stepped, blocky patch in the straight-on view. After the camera orbits and returns, the patch looks different, but lighting, waves and character pose also changed, so camera angle is not isolated. The cause has not been identified.
