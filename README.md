@@ -4,7 +4,7 @@ Independent rendering tests for [VIctory-NVIDIA](https://github.com/trustno1-cod
 
 ## Parole-office eye reflections
 
-Replay the parole-office close-up where Lucia says “He’s got a record.” On an RTX 5090 with a release build based on `a4d05e7f`, both irises appeared white or pink. Replaying the same save with `VICTORY_AMBIENT_SPECULAR=1` restored dark irises with small catchlights. A bright diagonal patch on her cheek persisted. The opening boat scene also retained blown-out highlights.
+Replay the parole-office close-up where Lucia says “He’s got a record.” On an RTX 5090 with a release build based on `a4d05e7f`, both irises appeared white or pink. Replaying the same save with `VICTORY_AMBIENT_SPECULAR=1` restored dark irises with small catchlights. A bright diagonal patch on her cheek persisted. The opening boat scene also appeared blown out in the 8-bit Windows captures.
 
 Both runs used the Series X profile, 4K output, a 30 FPS cap, `VICTORY_AMBIENT=0.8`, and `VICTORY_AMBIENT_AIR=1.5`. DLSS and frame generation were off. The build included local input and frame-timing changes.
 
@@ -13,7 +13,19 @@ Both runs used the Series X profile, 4K output, a 30 FPS cap, `VICTORY_AMBIENT=0
 | Boat, stationary “Collect the package,” 60 s PresentMon | 29.98 FPS / 40.02 ms p95 | 30.00 FPS / 39.82 ms p95 |
 | Interview, RTSS | 29.99 FPS / 34.15 ms p95 | 29.94 FPS / 35.83 ms p95 |
 
-These are single paired runs under a frame cap. Windows HDR was enabled, and window captures were 8-bit. The outdoor highlight investigation needs measurements from inside the renderer. [Upstream report and reproduction details](https://github.com/trustno1-coder/VIctory-NVIDIA/issues/163#issuecomment-7242822569)
+These are single paired runs under a frame cap. Windows HDR was enabled, and window captures were 8-bit. Native boat measurements follow below. [Upstream report and reproduction details](https://github.com/trustno1-coder/VIctory-NVIDIA/issues/163#issuecomment-7242822569)
+
+## Boat highlights before Windows presentation
+
+On the Series X profile with Windows HDR enabled, a paired capture at the “Collect the package” bridge view shows cloud outlines and individual reflections in the native 4K image. The emulator’s scene and backbuffer contained identical RGB values in all three sampled regions. Both buffers were `R8G8B8A8_UNORM`. The nearby 8-bit Windows screenshot clipped much more of the image.
+
+| Region | Native game frame | Windows capture |
+| --- | ---: | ---: |
+| Sky above bridge | 0.03% | 89.13% |
+| Sunlit water to the right of the boat | 1.29% | 52.58% |
+| Shaded water to the left | 0.00% | 0.00% |
+
+Values are the fraction of pixels with all three RGB codes at least 250/255, measured at the original resolution. The game buffers came from the same presented frame. The Windows image was acquired separately at the same camera, so moving water can differ. These measurements locate the large loss of detail in the window capture; they do not establish what a particular display shows or console parity. A raw game frame is a better reference for tuning this scene.
 
 ## Ambient lighting gather benchmark
 
