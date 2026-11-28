@@ -15,6 +15,21 @@ Both runs used the Series X profile, 4K output, a 30 FPS cap, `VICTORY_AMBIENT=0
 
 These are single paired runs under a frame cap. Windows HDR was enabled, and window captures were 8-bit. Native boat measurements follow below. [Upstream report and reproduction details](https://github.com/trustno1-coder/VIctory-NVIDIA/issues/163#issuecomment-7242822569)
 
+### Eye brightness and timing in both orders
+
+We matched frames on the same subtitle and measured approximate eye regions in frames scaled to 960×540. In display code values (0–255, luma-weighted), the 95th-percentile brightness of the two eyes was 228 and 143 with the specular estimate unset, and 39 and 36 with `VICTORY_AMBIENT_SPECULAR=1`. Pixels at 100 or above fell from 28% and 12% to none. This is a local brightness comparison, not a check of console fidelity.
+
+We timed a fixed 60-second window around the line with PresentMon app-frame intervals, in both orders and with the settings above:
+
+The first pair is the same two runs as the RTSS row above, measured over a different 60-second interval; these PresentMon windows are aligned to the subtitle.
+
+| Order | Specular unset | Specular enabled |
+| --- | ---: | ---: |
+| Unset, then enabled | 1,801 frames / 34.048 ms p95 | 1,800 frames / 35.206 ms p95 |
+| Enabled, then unset | 1,801 frames / 33.927 ms p95 | 1,743 frames / 34.611 ms p95 |
+
+In the reversed pair, the enabled run presented 242 frames in its first 10 seconds, against 301 unset, and then 1,501 against 1,500 over the remaining 50 seconds. The cause of that early slowdown is unknown. Two pairs at a 30 FPS cap do not show whether the estimate costs frame time. Until that early slowdown is explained, we keep the specular estimate opt-in.
+
 ## Boat highlights before Windows presentation
 
 On the Series X profile with Windows HDR enabled, a paired capture at the “Collect the package” bridge view shows cloud outlines and individual reflections in the native 4K image. The emulator’s scene and backbuffer contained identical RGB values in all three sampled regions. Both buffers were `R8G8B8A8_UNORM`. The nearby 8-bit Windows screenshot clipped much more of the image.
